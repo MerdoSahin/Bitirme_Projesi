@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.venv/
+venv/
+.env
+
+# IDE/editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Large project artifacts
+/data/
+/outputs/
+/checkpoints/
+*.pth
+*.onnx
+*.zip
+*.tar
+*.tar.gz
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

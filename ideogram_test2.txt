@@ -1,0 +1,8 @@
+Test 1: skip=0, 5 item...
+  Dataset olusturuldu (140.4s)
+  Item 0: keys=['image']
+  Item 1: keys=['image']
+  Item 2: keys=['image']
+  Item 3: keys=['image']
+  Item 4: keys=['image']
+Done 297.8s

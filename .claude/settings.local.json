@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-Content \"outputs\\\\train_out.txt\" -Tail 10; Write-Host \"=END=\"; $procs = Get-Process python -ErrorAction SilentlyContinue; Write-Host \"Python processes: $\\($procs.Count\\)\")"
+    ]
+  }
+}

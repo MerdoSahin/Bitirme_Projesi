@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Image Detector</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon-wrap">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="13" stroke="url(#lg)" stroke-width="2"/>
+          <circle cx="14" cy="14" r="5" fill="url(#lg)" opacity=".9"/>
+          <line x1="14" y1="2" x2="14" y2="7"  stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="14" y1="21" x2="14" y2="26" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="2"  y1="14" x2="7"  y2="14" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="21" y1="14" x2="26" y2="14" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#5c6ef8"/><stop offset="1" stop-color="#a78bfa"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div>
+        <h1>AI Image Detector</h1>
+        <p>Dual-Branch Neural Network &mdash; EfficientNet-B3 + SpectralCNN (40-ch)</p>
+      </div>
+    </div>
+    <div class="header-btns">
+      <button class="btn-info" id="btnDataset">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3a1 1 0 011-1h10a1 1 0 010 2H3a1 1 0 01-1-1zm0 4a1 1 0 011-1h10a1 1 0 010 2H3a1 1 0 01-1-1zm0 4a1 1 0 011-1h6a1 1 0 010 2H3a1 1 0 01-1-1z"/></svg>
+        Veri Seti
+      </button>
+      <button class="btn-info" id="btnInfo">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm.93 9.71c-.06.24-.28.39-.52.39h-.82c-.24 0-.46-.15-.52-.39L6.5 8.36A.54.54 0 017.04 7.7h1.92c.3 0 .54.28.49.58L8.93 10.71zM8 6.5a1 1 0 110-2 1 1 0 010 2z"/></svg>
+        Model Bilgisi
+      </button>
+      <button class="btn-info btn-about" id="btnAbout">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M1 2.5A1.5 1.5 0 012.5 1h11A1.5 1.5 0 0115 2.5v8.5a1.5 1.5 0 01-1.5 1.5H8.354l-2.854 2.854A.5.5 0 015 15v-2.5H2.5A1.5 1.5 0 011 11V2.5zm4.5 1a.5.5 0 000 1h5a.5.5 0 000-1h-5zm0 2a.5.5 0 000 1h5a.5.5 0 000-1h-5zm0 2a.5.5 0 000 1h3a.5.5 0 000-1h-3z"/></svg>
+        Hakkında
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════ DATASET MODAL ═══════════ -->
+<div class="modal-backdrop" id="datasetBackdrop">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h3>Veri Seti Dağılımı</h3>
+      <button class="modal-close" id="datasetClose">&times;</button>
+    </div>
+    <div class="modal-body" id="datasetBody"><p>Yükleniyor...</p></div>
+  </div>
+</div>
+
+<!-- ═══════════ MODEL INFO MODAL ═══════════ -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Model Mimarisi</h3>
+      <button class="modal-close" id="modalClose">&times;</button>
+    </div>
+    <div class="modal-body" id="modelInfoBody"><p>Yukleniyor...</p></div>
+  </div>
+</div>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<main>
+
+  <!-- ── Upload zone ── -->
+  <section class="upload-section">
+
+    <!-- Hero text -->
+    <div class="hero-text">
+      <h2>Görsel Özgünlük Analizi</h2>
+      <p>Yapay zeka ile üretilmiş, deepfake veya gerçek fotoğrafları tespit edin</p>
+    </div>
+
+    <!-- Feature badges -->
+    <div class="feature-badges">
+      <span class="badge badge-real">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 010 .708l-7 7a.5.5 0 01-.708 0l-3.5-3.5a.5.5 0 11.708-.708L6.5 10.293l6.646-6.647a.5.5 0 01.708 0z"/></svg>
+        Gerçek Fotoğraf
+      </span>
+      <span class="badge badge-ai">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 12A5 5 0 118 3a5 5 0 010 10z" opacity=".3"/><path d="M8 5a3 3 0 100 6A3 3 0 008 5z"/></svg>
+        AI Üretimi
+      </span>
+      <span class="badge badge-deep">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 100 16A8 8 0 008 0zm0 2a6 6 0 11-.001 12.001A6 6 0 018 2zm0 2a4 4 0 100 8 4 4 0 000-8zm0 2a2 2 0 110 4 2 2 0 010-4z"/></svg>
+        Deepfake
+      </span>
+    </div>
+
+    <!-- Drop zone -->
+    <div class="drop-zone" id="dropZone">
+      <div class="drop-icon-wrap">
+        <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
+          <rect x="1" y="1" width="36" height="36" rx="10" stroke="#5c6ef8" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <path d="M19 26V12M19 12l-5 5M19 12l5 5" stroke="#5c6ef8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="drop-text">Görsel sürükle &amp; bırak</p>
+      <p class="drop-sub">ya da tıkla / yapıştır (Ctrl+V)</p>
+      <p class="drop-sub">JPG, PNG, WebP &mdash; maks. 16 MB</p>
+      <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.bmp,.webp" hidden />
+    </div>
+
+    <div class="preview-wrap" id="previewWrap" style="display:none;">
+      <img id="previewImg" src="" alt="Preview" />
+      <button class="btn-clear" id="btnClear">&#10005; Temizle</button>
+    </div>
+
+    <button class="btn-analyze" id="btnAnalyze" disabled>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M11.742 10.344a6.5 6.5 0 10-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 001.415-1.414l-3.85-3.85a1.007 1.007 0 00-.115-.099zm-5.242 1.406a5.5 5.5 0 110-11 5.5 5.5 0 010 11z"/></svg>
+      Analiz Et
+    </button>
+  </section>
+
+  <!-- ── Spinner ── -->
+  <div class="spinner-wrap" id="spinnerWrap" style="display:none;">
+    <div class="spinner"></div>
+    <p>Model çalıştırılıyor<span class="dots"><span>.</span><span>.</span><span>.</span></span></p>
+  </div>
+
+  <!-- ── Error ── -->
+  <div class="error-box" id="errorBox" style="display:none;"></div>
+
+  <!-- ═══════════ RESULTS ═══════════ -->
+  <section class="results" id="results" style="display:none;">
+
+    <!-- Verdict (full width) -->
+    <div class="verdict-card" id="verdictCard">
+      <div class="verdict-icon" id="verdictIcon"></div>
+      <div class="verdict-text">
+        <div class="verdict-badge" id="verdictBadge"></div>
+        <h2 id="verdictLabel">—</h2>
+        <p id="verdictConf">—</p>
+        <div class="prob-pills" id="probPills">
+          <span class="prob-pill pill-real"  id="pillReal">Real: —</span>
+          <span class="prob-pill pill-ai"    id="pillAi">AI: —</span>
+          <span class="prob-pill pill-deep"  id="pillDeep">Deepfake: —</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two-column layout: analysis (left) + report sidebar (right) -->
+    <div class="results-layout">
+
+      <!-- ── LEFT: Analysis content ── -->
+      <div class="results-main">
+
+        <!-- Analysis result card -->
+        <div class="analysis-result-card">
+          <div class="arc-header-label">ANALİZ SONUCU</div>
+          <div class="arc-verdict-row">
+            <div class="arc-verdict-icon" id="arcVerdictIcon">📷</div>
+            <div class="arc-verdict-meta">
+              <span class="arc-tespit">TESPİT</span>
+              <span class="arc-pred-name" id="arcPredName">—</span>
+            </div>
+            <span class="arc-conf-pill" id="arcConfPill">—</span>
+          </div>
+          <div class="arc-divider"></div>
+          <div class="arc-header-label">SINIF OLASILILKLARI</div>
+          <div class="arc-bars">
+            <div class="arc-bar-row">
+              <span class="arc-dot arc-dot-real"></span>
+              <span class="arc-bar-lbl">Gerçek (Real)</span>
+              <div class="arc-track">
+                <div class="arc-fill arc-fill-real" id="arcBarReal" style="width:0%"></div>
+              </div>
+              <span class="arc-pct" id="arcPctReal">—</span>
+            </div>
+            <div class="arc-bar-row">
+              <span class="arc-dot arc-dot-deepfake"></span>
+              <span class="arc-bar-lbl">Deepfake</span>
+              <div class="arc-track">
+                <div class="arc-fill arc-fill-deepfake" id="arcBarDeep" style="width:0%"></div>
+              </div>
+              <span class="arc-pct" id="arcPctDeep">—</span>
+            </div>
+            <div class="arc-bar-row">
+              <span class="arc-dot arc-dot-ai"></span>
+              <span class="arc-bar-lbl">AI-Generated</span>
+              <div class="arc-track">
+                <div class="arc-fill arc-fill-ai" id="arcBarAI" style="width:0%"></div>
+              </div>
+              <span class="arc-pct" id="arcPctAI">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Original + FFT + Spectrum -->
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title-row">
+              <span class="card-icon">🖼️</span>
+              <h3>Yüklenen Görsel</h3>
+            </div>
+            <img id="origImg" src="" alt="Original" class="full-img" />
+          </div>
+          <div class="card">
+            <div class="card-title-row">
+              <span class="card-icon">📡</span>
+              <h3>FFT Magnitüt Spektrumu</h3>
+            </div>
+            <p class="card-sub">Uzamsal frekanslardaki enerji dağılımı</p>
+            <img id="fftImg" src="" alt="FFT" class="full-img" />
+          </div>
+          <div class="card">
+            <div class="card-title-row">
+              <span class="card-icon">〰️</span>
+              <h3>Radyal Güç Spektrumu</h3>
+            </div>
+            <p class="card-sub">AI üretimi görseller ortalamanın üstünde orta-yüksek frekanslarda enerji bırakır</p>
+            <img id="spectrumImg" src="" alt="Spectrum" class="full-img" />
+          </div>
+        </div>
+
+        <!-- Grad-CAM -->
+        <div class="gradcam-section">
+          <div class="card-title-row" style="margin-bottom:6px;">
+            <span class="card-icon">🎯</span>
+            <h3>Grad-CAM Açıklanabilirlik Analizi</h3>
+          </div>
+          <p class="section-sub">
+            Modelin kararını etkileyen piksel ve frekans bölgelerini gösterir.
+            Işık bölgeler = yüksek katkı.
+          </p>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title-row">
+                <span class="card-icon">🧠</span>
+                <h4>Uzamsal Dal (EfficientNet-B3)</h4>
+              </div>
+              <p class="card-sub">Hangi görsel bölgeler kararı tetikledi?</p>
+              <img id="spatialCam" src="" alt="Spatial Grad-CAM" class="full-img" />
+            </div>
+            <div class="card">
+              <div class="card-title-row">
+                <span class="card-icon">🔬</span>
+                <h4>Frekans Dalı (SpectralCNN)</h4>
+              </div>
+              <p class="card-sub">Hangi spektral özellikler katkıda bulundu?</p>
+              <img id="freqCam" src="" alt="Freq Grad-CAM" class="full-img" />
+            </div>
+          </div>
+          <div class="explanation-box" id="explanationBox"></div>
+        </div>
+
+      </div><!-- /results-main -->
+
+      <!-- ── RIGHT: Forensic Report Sidebar ── -->
+      <aside class="report-sidebar" id="reportSidebar">
+        <div class="report-panel">
+
+          <div class="report-panel-header">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 000 2h8a1 1 0 000-2H6zm0 3a1 1 0 000 2h5a1 1 0 000-2H6z"/>
+            </svg>
+            <h3>Adli Rapor</h3>
+          </div>
+
+          <div class="report-panel-body" id="reportPanelBody">
+            <!-- filled by JS -->
+          </div>
+
+          <div class="report-actions">
+            <button class="btn-generate-report" id="btnGenerateReport">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 12A5 5 0 118 3a5 5 0 010 10zm.5-8.5a.5.5 0 00-1 0v4.793L5.354 7.146a.5.5 0 10-.708.708l3 3a.5.5 0 00.708 0l3-3a.5.5 0 00-.708-.708L8.5 9.293V4.5z"/></svg>
+              Rapor Oluştur (PDF)
+            </button>
+
+            <div class="report-progress" id="reportProgress" style="display:none;">
+              <div class="mini-spinner"></div>
+              <span>PDF oluşturuluyor...</span>
+            </div>
+
+            <a class="btn-download-report" id="btnDownloadReport" style="display:none;" href="#" download>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2v-2.5a.5.5 0 01.5-.5z"/><path d="M7.646 11.854a.5.5 0 00.708 0l3-3a.5.5 0 00-.708-.708L8.5 10.293V1.5a.5.5 0 00-1 0v8.793L5.354 8.146a.5.5 0 10-.708.708l3 3z"/></svg>
+              PDF İndir
+            </a>
+          </div>
+
+          <div class="report-note">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm.93 9.71c-.06.24-.28.39-.52.39h-.82c-.24 0-.46-.15-.52-.39L6.5 8.36A.54.54 0 017.04 7.7h1.92c.3 0 .54.28.49.58L8.93 10.71zM8 6.5a1 1 0 110-2 1 1 0 010 2z"/></svg>
+            Rapor; FFT, SRM ve Grad-CAM bulgularını içeren adli-tıp tarzı bir PDF belgesidir.
+          </div>
+
+        </div>
+      </aside><!-- /report-sidebar -->
+
+    </div><!-- /results-layout -->
+
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <p>Dual-Branch AI Image Detector &mdash; EfficientNet-B3 + SpectralCNN-40ch + Cross-Attention</p>
+    <p class="footer-sub">Val doğruluğu: %88.0 &middot; Test doğruluğu: %91.8 &middot; AI F1: 0.926 &middot; Deepfake F1: 0.924</p>
+  </div>
+</footer>
+
+<!-- ═══════════ ABOUT / BENCHMARK MODAL ═══════════ -->
+<div class="modal-backdrop" id="aboutBackdrop">
+  <div class="modal modal-about">
+    <div class="modal-header">
+      <h3>Hakkında &amp; Benchmark Sonuçları</h3>
+      <button class="modal-close" id="aboutClose">&times;</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="about-tabs">
+      <button class="about-tab active" data-tab="architecture">Model Mimarisi</button>
+      <button class="about-tab" data-tab="benchmark">Benchmark Sonuçları</button>
+    </div>
+
+    <!-- Tab: Architecture -->
+    <div class="about-tab-body" id="tab-architecture">
+      <div class="arch-pipeline">
+        <div class="arch-node arch-input">
+          <div class="arch-node-icon">🖼️</div>
+          <div class="arch-node-label">Giriş Görseli<br/><span>224×224 RGB</span></div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-branch-wrap">
+          <div class="arch-branch">
+            <div class="arch-node arch-spatial">
+              <div class="arch-node-icon">🧠</div>
+              <div class="arch-node-label">EfficientNet-B3<br/><span>Uzamsal Dal</span></div>
+            </div>
+            <div class="arch-arrow arch-arrow-v">↓</div>
+            <div class="arch-node arch-feat">
+              <div class="arch-node-label">1536-d öznitelik</div>
+            </div>
+          </div>
+          <div class="arch-branch">
+            <div class="arch-node arch-freq">
+              <div class="arch-node-icon">📡</div>
+              <div class="arch-node-label">SpectralCNN-40ch<br/><span>Frekans Dalı</span></div>
+            </div>
+            <div class="arch-arrow arch-arrow-v">↓</div>
+            <div class="arch-node arch-feat">
+              <div class="arch-node-label">512-d öznitelik</div>
+            </div>
+          </div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node arch-fusion">
+          <div class="arch-node-icon">🔀</div>
+          <div class="arch-node-label">Cross-Attention<br/><span>Füzyon (α ağırlığı)</span></div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node arch-output">
+          <div class="arch-node-icon">🎯</div>
+          <div class="arch-node-label">Sınıflandırıcı<br/><span>Real / AI / Deepfake</span></div>
+        </div>
+      </div>
+
+      <div class="arch-freq-detail">
+        <div class="arch-freq-title">40-Kanal Frekans Özellikleri</div>
+        <div class="arch-freq-chips">
+          <span class="freq-chip">1× FFT Magnitüt</span>
+          <span class="freq-chip">30× SRM Filtre</span>
+          <span class="freq-chip">2× DCT Katsayısı</span>
+          <span class="freq-chip">2× LBP</span>
+          <span class="freq-chip">4× Gabor</span>
+          <span class="freq-chip">1× Gürültü</span>
+        </div>
+      </div>
+
+      <div id="archParamsBody">
+        <div class="about-loading">Model bilgisi yükleniyor...</div>
+      </div>
+    </div>
+
+    <!-- Tab: Benchmark -->
+    <div class="about-tab-body hidden" id="tab-benchmark">
+      <div id="benchmarkBody">
+        <div class="about-loading">Benchmark verileri yükleniyor...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

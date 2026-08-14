@@ -1,0 +1,14 @@
+=================================================================
+  Ek Veri Indirme
+  Hedef: AI=10000  Real=10000  Deepfake=10000  Toplam=30000
+=================================================================
+
+-------------------------------------------------------
+  SINIF: AI
+-------------------------------------------------------
+
+  [AI/ideogram3] bitmind/ideogram-27k  split=train  skip=1500
+    train: hedef=7698  mevcut=0  kalan=7698  idx=0
+    val: hedef=1650  mevcut=0  kalan=1650  idx=0
+    test: hedef=1649  mevcut=0  kalan=1649  idx=0
+    Effective skip: 1500 (original=1500 + existing=0)
